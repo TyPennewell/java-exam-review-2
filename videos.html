@@ -1,0 +1,980 @@
+<title>Java Review Walkthroughs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f0e8; --surface:#fffaf3; --surface2:#efe6d8; --fg:#2a211a; --muted:#6e6052; --line:#ddd0bd;
+  --accent:#b3531a; --accent-fg:#fff; --accent-soft:#f6dcc6; --ok:#2f7a4a; --warn:#a33a2a; --tip:#2f5f8a;
+  --scr-bg:#17130f; --scr-fg:#efe6da; --scr-muted:#9c8f80; --scr-line:#2e2721; --scr-hl:#3a2a1c; --scr-panel:#211b16;
+  --k:#f0954a; --s:#9fd18b; --n:#e8c46a; --c:#8a7d6e; --ty:#7fc3e8; --fn:#f2d3a6; --ph:#e58fb8;
+  --ok-scr:#8fd6a5; --warn-scr:#ff9a8a; --tip-scr:#8cc4f0;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#13100c; --surface:#1c1712; --surface2:#262019; --fg:#efe6da; --muted:#a3968a; --line:#3a3128;
+  --accent:#f0954a; --accent-fg:#1a1208; --accent-soft:#3b2717; --ok:#7fcf98; --warn:#ff8f7d; --tip:#8cc4f0;
+  --scr-bg:#0e0c09; --scr-panel:#1a1511; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#13100c; --surface:#1c1712; --surface2:#262019; --fg:#efe6da; --muted:#a3968a; --line:#3a3128;
+  --accent:#f0954a; --accent-fg:#1a1208; --accent-soft:#3b2717; --ok:#7fcf98; --warn:#ff8f7d; --tip:#8cc4f0;
+  --scr-bg:#0e0c09; --scr-panel:#1a1511; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.eyebrow{font:600 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Space Grotesk",sans-serif;margin:6px 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.back{color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px;background:var(--surface)}
+.back:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+#rail{display:flex;flex-direction:column;gap:6px;position:sticky;top:12px}
+.rb{all:unset;cursor:pointer;display:grid;grid-template-columns:32px 1fr;gap:2px 10px;padding:9px 10px;border-radius:10px;border:1px solid transparent}
+.rb:hover{background:var(--surface)}
+.rb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rb[aria-current="true"]{background:var(--surface);border-color:var(--accent)}
+.rb .no{grid-row:span 2;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--surface2);font:600 14px "IBM Plex Mono",monospace}
+.rb[aria-current="true"] .no{background:var(--accent);color:var(--accent-fg)}
+.rb .tt{font-weight:600;font-size:14px;line-height:1.3}
+.rb .mt{font-size:12px;color:var(--muted)}
+.rb .mt .w{color:var(--ok);font-weight:600}
+.player{display:flex;flex-direction:column;gap:12px;min-width:0}
+.screen{position:relative;background:var(--scr-bg);color:var(--scr-fg);border-radius:16px;overflow:hidden;border:1px solid var(--scr-line);min-height:440px;display:flex;flex-direction:column}
+.scr-top{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--scr-line);font:500 12px "IBM Plex Mono",monospace;color:var(--scr-muted)}
+#scrLabel{color:var(--k);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scrBody{flex:1;padding:16px;display:flex;min-height:0}
+.sc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;width:100%;align-items:start}
+.sc-grid.solo{grid-template-columns:minmax(0,1fr);max-width:720px;margin:0 auto;align-self:center}
+.sc-code{background:var(--scr-panel);border:1px solid var(--scr-line);border-radius:10px;min-width:0;overflow:hidden}
+.tab{display:flex;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--scr-line);font:500 12px "IBM Plex Mono",monospace;color:var(--scr-muted)}
+.tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k)}
+.code{max-height:420px;overflow:auto;padding:8px 0;font:13.5px/1.6 "IBM Plex Mono",monospace}
+.ln{display:grid;grid-template-columns:38px 1fr;padding-right:14px;transition:opacity .25s,background .25s;white-space:pre;min-width:max-content}
+.ln .no{color:#5b5046;text-align:right;padding-right:12px;user-select:none}
+.ln.hl{background:var(--scr-hl);box-shadow:inset 3px 0 0 var(--k)}
+.ln.fade{opacity:.38}
+.ln.pending{display:none}
+.caret{display:inline-block;width:.55em;height:1.1em;background:var(--k);vertical-align:-.2em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.t-k{color:var(--k)}.t-s{color:var(--s)}.t-n{color:var(--n)}.t-c{color:var(--c);font-style:italic}.t-ty{color:var(--ty)}.t-fn{color:var(--fn)}.t-a{color:var(--ph)}
+.sc-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sc-side>*{animation:up .35s ease both}
+.sc-side>*:nth-child(2){animation-delay:.08s}.sc-side>*:nth-child(3){animation-delay:.16s}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sc-side code,.p-note code,.p-t code{font:13px "IBM Plex Mono",monospace;color:var(--fn);background:#ffffff10;padding:1px 5px;border-radius:4px}
+.p-big{padding:18px 4px}
+.p-big h3{font:700 clamp(26px,4vw,40px)/1.1 "Space Grotesk",sans-serif;margin:0 0 10px;color:var(--scr-fg);text-wrap:balance}
+.p-big p{margin:0;color:var(--scr-muted);font-size:17px;max-width:48ch}
+.p-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.p-steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--scr-line);color:var(--scr-muted)}
+.p-steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--scr-muted);font:600 12px "IBM Plex Mono",monospace}
+.p-steps li.done{color:var(--scr-fg)}
+.p-steps li.done::before{content:"✓";background:#ffffff14;border-color:transparent;color:var(--ok-scr)}
+.p-steps li.on{color:var(--scr-fg);border-color:var(--k);background:var(--scr-hl)}
+.p-steps li.on::before{background:var(--k);color:#1a1208;border-color:var(--k)}
+.p-h{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--scr-muted);margin-bottom:6px}
+.p-vars,.p-term,.p-code,.p-file,.p-tw,.arr{background:var(--scr-panel);border:1px solid var(--scr-line);border-radius:10px;padding:10px 12px;min-width:0}
+.pv-r{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px dashed var(--scr-line);font:13.5px "IBM Plex Mono",monospace}
+.pv-r:first-of-type{border-top:0}
+.pv-r span{color:var(--n);font-weight:600}
+.pv-r.ch span::after{content:"  ← changed";color:var(--k);font-weight:400;font-size:12px}
+.p-term pre{margin:0;font:13.5px/1.55 "IBM Plex Mono",monospace;white-space:pre-wrap;color:#d9f2d0;word-break:break-word}
+.p-term .err{color:var(--warn-scr)}
+.p-term .in{color:var(--n)}
+.p-tw{overflow-x:auto;padding:4px}
+.p-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.p-t th{text-align:left;font:600 11px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--scr-muted);padding:8px}
+.p-t td{padding:7px 8px;border-top:1px solid var(--scr-line);vertical-align:top}
+.p-t tr.h td{background:var(--scr-hl);color:#fff}
+.p-t tr.h td:first-child{box-shadow:inset 3px 0 0 var(--k)}
+.p-note{border-radius:10px;padding:11px 14px;border:1px solid var(--scr-line);background:var(--scr-panel)}
+.p-note strong{display:block;margin-bottom:4px;font-family:"Space Grotesk",sans-serif;font-size:15px}
+.p-note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:#dcd2c5}
+.p-note.warn{border-color:#ff9a8a55}.p-note.warn strong{color:var(--warn-scr)}
+.p-note.ok{border-color:#8fd6a555}.p-note.ok strong{color:var(--ok-scr)}
+.p-note.tip{border-color:#8cc4f055}.p-note.tip strong{color:var(--tip-scr)}
+.p-code pre{margin:0;font:13px/1.6 "IBM Plex Mono",monospace;overflow-x:auto;white-space:pre}
+.arr{display:flex;flex-direction:column;gap:12px;overflow-x:auto}
+.ar-row{display:flex;flex-direction:column;gap:4px}
+.ar-l{font:600 12px "IBM Plex Mono",monospace;color:var(--scr-muted)}
+.cells{display:flex;gap:4px}
+.cell{position:relative;width:40px;flex:none;display:flex;flex-direction:column;align-items:center;padding-bottom:20px}
+.cell b{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--scr-muted);border-radius:6px;font:600 15px "IBM Plex Mono",monospace;color:var(--scr-fg)}
+.cell i{font:11px "IBM Plex Mono",monospace;color:#6f6458;font-style:normal;margin-top:2px}
+.cell.hit b{border-color:var(--ok-scr);background:#8fd6a522;color:var(--ok-scr)}
+.cell.miss b{border-color:#ff9a8a88;color:var(--warn-scr);text-decoration:line-through}
+.cell.dim b{opacity:.35}
+.cell .pt{position:absolute;bottom:0;font:700 12px "IBM Plex Mono",monospace;color:var(--k);white-space:nowrap}
+.ar-x{font-size:13px;color:var(--scr-muted)}
+.pf-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px "IBM Plex Mono",monospace;margin-bottom:6px}
+.badge{font:600 10.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border-radius:999px;background:#ffffff14;color:var(--scr-muted)}
+.st-pend .badge{background:#e8c46a22;color:var(--n)}
+.st-saved .badge{background:#8fd6a522;color:var(--ok-scr)}
+.st-open .badge{background:#8cc4f022;color:var(--tip-scr)}
+.p-file ol{margin:0;padding:0 0 0 28px;font:13.5px/1.7 "IBM Plex Mono",monospace;color:var(--scr-fg)}
+.p-file li{padding-left:6px;border-radius:4px}
+.p-file li::marker{color:#6f6458}
+.p-file li.read{color:var(--scr-muted);text-decoration:line-through;text-decoration-color:#ffffff30}
+.p-file li.cur{background:var(--scr-hl);color:#fff}
+.p-file li.cur::after{content:"  ← reading";color:var(--k);font-size:12px}
+.p-file .empty{color:var(--scr-muted);font:13px "IBM Plex Mono",monospace;font-style:italic}
+.st-pend li{opacity:.6;font-style:italic}
+#endCard{position:absolute;inset:0;background:color-mix(in srgb,var(--scr-bg) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#endCard h3{font:700 30px "Space Grotesk",sans-serif;margin:0}
+#endCard p{margin:0;color:var(--scr-muted);max-width:44ch}
+.ec-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.screen .btn{background:#ffffff10;color:var(--scr-fg);border-color:var(--scr-line)}
+.screen .btn.pri{background:var(--k);color:#1a1208;border-color:var(--k)}
+.screen a.btn{text-decoration:none}
+#caption{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:76px}
+#caption .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line);margin-top:7px}
+#caption.speaking .dot{background:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+#capText{margin:0;font-size:16px;line-height:1.55;max-width:75ch}
+#segs{display:flex;gap:4px}
+.seg{all:unset;cursor:pointer;flex:1;height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--line)}
+.seg.done{background:color-mix(in srgb,var(--accent) 45%,var(--surface2))}
+.seg.on{background:var(--accent);border-color:var(--accent)}
+.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrls .sp{flex:1}
+select{font:inherit;font-weight:600;font-size:14px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.hint{font-size:12.5px;color:var(--muted)}
+kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
+details#tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details#tr summary{cursor:pointer;font-weight:600}
+#trList{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+#trList li b{display:block;font-size:13px;color:var(--accent)}
+#trList li.on{background:var(--accent-soft);border-radius:6px;padding:4px 6px}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  #rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .rb{grid-template-columns:28px auto;min-width:170px}
+  .rb .no{width:28px;height:28px}
+}
+@media (max-width:760px){
+  .sc-grid{grid-template-columns:minmax(0,1fr)}
+  .code{max-height:300px}
+  .screen{min-height:0}
+  #scrBody{padding:12px}
+  .p-big h3{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Java Exam Review 2 · Walkthrough videos</div>
+      <h1>Java Review Walkthroughs</h1>
+      <p>Each video builds an answer one line at a time. It turns the question's words into code, says the plan in plain English, then traces the code with real values.</p>
+    </div>
+    <a class="back" href="https://claude.ai/artifact/5i6tKfaKpi6dvEDCxA84Gg" target="_blank" rel="noopener">Open the study page ↗</a>
+  </header>
+
+  <div class="layout">
+    <nav id="rail" aria-label="Videos"></nav>
+
+    <section class="player" aria-label="Video player">
+      <div class="screen">
+        <div class="scr-top"><span id="scrLabel"></span><span id="scrStep"></span></div>
+        <div id="scrBody"></div>
+        <div id="endCard" hidden>
+          <h3>Video done ✓</h3>
+          <p id="ecText">Now try writing it yourself on the study page without looking.</p>
+          <div class="ec-b">
+            <button class="btn" id="replay">↺ Replay</button>
+            <button class="btn pri" id="nextVid">Next video →</button>
+            <a class="btn" href="https://claude.ai/artifact/5i6tKfaKpi6dvEDCxA84Gg" target="_blank" rel="noopener">Practice it ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="caption"><span class="dot" aria-hidden="true"></span><p id="capText" aria-live="polite"></p></div>
+      <div id="segs" role="group" aria-label="Scenes"></div>
+
+      <div class="ctrls">
+        <button class="btn" id="prev" aria-label="Previous scene">◀ Back</button>
+        <button class="btn pri" id="play"><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">Play</span></button>
+        <button class="btn" id="next" aria-label="Next scene">Next ▶</button>
+        <span class="sp"></span>
+        <button class="btn" id="voice" aria-pressed="true" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <span id="voiceLabel">Voice on</span>
+        </button>
+        <label class="hint" for="spd">Speed</label>
+        <select id="spd">
+          <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <div class="hint"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step through scenes · the captions always show what's being said</div>
+
+      <details id="tr"><summary>Transcript for this video</summary><ol id="trList"></ol></details>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ---------- helpers for panels ---------- */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md = s => esc(s).replace(/«([^»]+)»/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const big = (title, sub) => `<div class="p-big"><h3>${md(title)}</h3>${sub?`<p>${md(sub)}</p>`:''}</div>`;
+const steps = (items, a) => `<div><div class="p-h">The plan</div><ol class="p-steps">${items.map((t,i)=>`<li class="${a==='all'||i<a?'done':''} ${i===a?'on':''}">${md(t)}</li>`).join('')}</ol></div>`;
+const vars = (rows, ch=[]) => `<div class="p-vars"><div class="p-h">Variables</div>${rows.map(([k,v])=>`<div class="pv-r ${ch.includes(k)?'ch':''}"><code>${esc(k)}</code><span>${esc(v)}</span></div>`).join('')}</div>`;
+const out = (...lines) => `<div class="p-term"><div class="p-h">Console</div><pre>${lines.map(l=>l.startsWith('!')?`<span class="err">${esc(l.slice(1))}</span>`:l.startsWith('>')?`<span class="in">${esc(l.slice(1))}</span>`:esc(l)).join('\n')}</pre></div>`;
+const tbl = (head, rows, h=-1) => `<div class="p-tw"><table class="p-t"><thead><tr>${head.map(x=>`<th>${md(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===h?'h':''}">${r.map(c=>`<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const note = (title, items, tone='tip') => `<div class="p-note ${tone}"><strong>${md(title)}</strong><ul>${items.map(i=>`<li>${md(i)}</li>`).join('')}</ul></div>`;
+const tmpl = (title, lines) => `<div class="p-code"><div class="p-h">${md(title)}</div><pre>${lines.map(hi).join('\n')}</pre></div>`;
+const arr = (rows, extra) => `<div class="arr">${rows.map(r=>`<div class="ar-row"><div class="ar-l">${esc(r.label)}</div><div class="cells">${r.cells.map((c,i)=>`<div class="cell ${(r.marks||{})[i]||''}"><b>${esc(c)}</b><i>[${i}]</i>${r.ptr&&r.ptr[1]===i?`<span class="pt">▲ ${esc(r.ptr[0])}</span>`:''}</div>`).join('')}</div></div>`).join('')}${extra?`<div class="ar-x">${md(extra)}</div>`:''}</div>`;
+const file = o => {
+  const lab = {open:'open · empty', pend:'not saved yet', saved:'saved ✓', closed:'closed', read:'open for reading'}[o.state||'read'];
+  const body = o.lines.length ? `<ol>${o.lines.map((l,i)=>`<li class="${i<(o.read||0)?'read':''} ${i===o.cur?'cur':''}">${esc(l)}</li>`).join('')}</ol>` : `<div class="empty">(file is empty)</div>`;
+  return `<div class="p-file st-${o.state||'read'}"><div class="pf-h"><span>📄 ${esc(o.name)}</span><span class="badge">${lab}</span></div>${body}</div>`;
+};
+const R = (a,b) => [a, b ?? a];
+const S = (t, say, o={}) => Object.assign({t, say}, o);
+
+const OBJ = (rows, h) => tbl(['object','length','width'], rows, h);
+const LIST = ['3','0','5','0','0','8'];
+const NOTES = ['3','Buy milk','Call Sam','Study Java'];
+const ST3 = ['Subtract: «x - y»','If it is negative, flip the sign','Return the answer'];
+const ST5 = ['Access modifier: «public» / «private» (+ «static»)','Return type: «int», «double», «void»…','Name, in camelCase','Parameters: «(int n)»','Body «{ }» with «return»'];
+const ST6 = ['a. No-argument constructor','b. Parameter constructor','c. Getters and setters','d. Area method','e. Square check','f. toString'];
+
+/* ---------- syntax highlighter ---------- */
+const KW = new Set('public private protected static void int double boolean char long return if else for while do new this class import throws throw final true false null try catch'.split(' '));
+function hi(src){
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(@\w+)|(\b\d+\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  let o = '', m;
+  while ((m = re.exec(src))){
+    if (m[1]) o += `<span class="t-c">${esc(m[1])}</span>`;
+    else if (m[2]) o += `<span class="t-s">${esc(m[2])}</span>`;
+    else if (m[3]) o += `<span class="t-a">${esc(m[3])}</span>`;
+    else if (m[4]) o += `<span class="t-n">${m[4]}</span>`;
+    else if (m[5]){
+      const w = m[5];
+      if (KW.has(w)) o += `<span class="t-k">${w}</span>`;
+      else if (/^[A-Z][A-Z]+$/.test(w)) o += `<span class="t-a">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) o += `<span class="t-ty">${w}</span>`;
+      else if (src[re.lastIndex] === '(') o += `<span class="t-fn">${w}</span>`;
+      else o += w;
+    } else o += esc(m[6]);
+  }
+  return o;
+}
+
+/* ---------- the videos ---------- */
+const V = [
+/* Q1 */ {n:1, title:'static and private', topic:'Modifiers',
+codes:{
+ c:{f:'Counter.java', l:[
+`public class Counter {`,
+`    private static int total = 0;  // ONE shared copy`,
+`    private int mine = 0;          // each object has its own`,
+``,
+`    public void click() { total++; mine++; }`,
+`    public static int getTotal() { return total; }`,
+`}`]},
+ m:{f:'Main.java', l:[
+`public class Main {`,
+`    public static void main(String[] args) {`,
+`        Counter a = new Counter();`,
+`        Counter b = new Counter();`,
+`        a.click();`,
+`        a.click();`,
+`        b.click();`,
+`        System.out.println(Counter.getTotal()); // 3`,
+`        System.out.println(a.mine);            // ERROR`,
+`    }`,
+`}`]}},
+scenes:[
+ S('Two words, two jobs', `Question one asks what two modifiers do: static and private. Here is the short version. Static changes who owns the variable. Private changes who is allowed to see it. Let's watch each one happen in real code.`,
+   {p:[big('static → who owns it', '**private → who can see it**')]}),
+ S('A static field', `Here is a Counter class. total is marked static, so there is exactly one copy of it, and it belongs to the class itself. mine is not static, so every Counter object you create gets its own separate mine.`,
+   {c:'c', show:3, hl:R(2,3), p:[note('Read it like this', ['«static int total» → belongs to the **class**: one copy, shared','«int mine» → belongs to **each object**: one per object'])]}),
+ S('A static method', `click adds one to both variables. getTotal is a static method, so you call it with the class name, Counter dot getTotal, and you don't need an object first. That's the same reason you can write Math dot abs without making a Math object.`,
+   {c:'c', show:7, hl:R(5,6), p:[note('Calling a static method', ['Use the class name: «Counter.getTotal()»','Same idea as «Math.abs(-3)»','A static method has no object, so it can’t use «mine» directly'])]}),
+ S('Two objects', `Now in main we make two Counter objects, a and b. Each one has its own mine, starting at zero. But there is only one total, and it sits on the class, not inside either object.`,
+   {c:'m', show:4, hl:R(3,4), p:[vars([['Counter.total','0'],['a.mine','0'],['b.mine','0']])]}),
+ S('Shared copy', `a clicks twice and b clicks once. a's mine is two and b's mine is one, because they're separate. But total counted every click from both objects, so it's three. That's what static means: one copy that everyone shares.`,
+   {c:'m', show:7, hl:R(5,7), p:[vars([['Counter.total','3'],['a.mine','2'],['b.mine','1']], ['Counter.total','a.mine','b.mine'])]}),
+ S('Print the total', `Printing Counter dot getTotal shows three.`,
+   {c:'m', show:8, hl:R(8), p:[out('3')]}),
+ S('private blocks outsiders', `Now private. mine is private, so only code written inside the Counter class can touch it. Main is a different class, so a dot mine will not compile. The compiler says mine has private access in Counter. If other classes need to read it, you add a public getter method. That idea is called encapsulation.`,
+   {c:'m', show:11, hl:R(9), p:[out('!Main.java:9: error: mine has private access in Counter'), note('Fix: go through a public method', ['Inside Counter: «public int getMine() { return mine; }»','In Main: «a.getMine()»'], 'ok')]}),
+ S('Exam answer', `So on the exam you can write: static makes a variable or method belong to the class instead of an object, so there is one shared copy and you call it with the class name. Private means it can only be used inside its own class, and other classes have to use public methods like getters and setters.`,
+   {p:[note('a. static', ['Belongs to the **class**, not an object','One shared copy for every object','Call it with the class name: «Counter.getTotal()»'], 'ok'), note('b. private', ['Only code **inside the same class** can use it','Other classes use public getters and setters','This is called **encapsulation**'], 'ok')]}),
+ S('Watch out', `A few mistakes to avoid. Static does not mean the value can't change. That's what final means. A static method can't use instance fields like mine, because there is no object. And private is about which class's code can use something, not about hiding it from the user.`,
+   {p:[note('Watch out', ['«static» ≠ constant. "Can’t change" is «final».','A static method can’t use non-static fields like «mine».','«private» limits which **class’s code** can use it.'], 'warn')]})
+]},
+
+/* Q2 */ {n:2, title:'Vocabulary words', topic:'Vocabulary',
+codes:{
+ r:{f:'Rectangle.java', l:[
+`public class Rectangle {`,
+`    private int length;      // fields`,
+`    private int width;`,
+``,
+`    public Rectangle(int length, int width) {  // constructor`,
+`        this.length = length;`,
+`        this.width = width;`,
+`    }`,
+``,
+`    public int getArea() {   // method`,
+`        return length * width;`,
+`    }`,
+`}`]},
+ m:{f:'Main.java', l:[
+`Rectangle box = new Rectangle(4, 3);`,
+`int a = box.getArea();   // 12`]}},
+scenes:[
+ S('Five words', `Question two asks you to define five words: constructor, fields, methods, return type, and parameters. Definitions are easier to remember when you can point to each one in real code, so we'll build one small class and label every part.`,
+   {p:[big('Point at each word in real code', 'constructor · fields · methods · return type · parameters')]}),
+ S('Fields', `First, fields. Fields are variables declared inside the class but outside any method. They store each object's data. Here every Rectangle stores its own length and width.`,
+   {c:'r', show:3, hl:R(2,3), p:[note('Fields', ['Variables inside the class, **outside any method**','Store each object’s data','Usually «private»'])]}),
+ S('Constructor', `Next, the constructor. It sets up a new object when you write new. Two things give it away: it has exactly the same name as the class, and it has no return type, not even void.`,
+   {c:'r', show:8, hl:R(5,8), p:[note('How to spot a constructor', ['Same name as the class: «Rectangle(...)»','**No return type** — not even «void»','Runs when you write «new Rectangle(...)»'])]}),
+ S('Parameters', `The variables inside the constructor's parentheses, int length and int width, are parameters. They receive the values you pass in. Inside, this dot length means the field, and plain length means the parameter.`,
+   {c:'r', show:8, hl:R(5,7), p:[note('Parameters', ['Variables in the method’s parentheses: «(int length, int width)»','They receive the values passed in','«this.length» = the field · «length» = the parameter'])]}),
+ S('Method and return type', `getArea is a method: a named block of code that does a task when you call it. The word int in front of the name is its return type. It promises the method gives back an int. If a method gives back nothing, its return type is void.`,
+   {c:'r', show:13, hl:R(10,12), p:[tbl(['Return type','Gives back'], [['«int»','a whole number'],['«double»','a decimal number'],['«boolean»','«true» or «false»'],['«String»','text'],['«void»','nothing']], 0)]}),
+ S('Arguments', `Now we use the class. The values in the call, four and three, are called arguments. They get copied into the parameters length and width. Then getArea returns twelve.`,
+   {c:'m', show:2, hl:R(1,2), p:[vars([['length','4'],['width','3'],['a','12']], ['a']), note('Parameter vs argument', ['**Parameter** = the variable in the definition: «int length»','**Argument** = the value in the call: «4»'])]}),
+ S('Your definitions', `Here are all five definitions in one place. Notice each one includes a detail you can point to in code. Teachers like seeing that extra detail on exams.`,
+   {p:[tbl(['Word','Definition'], [['Constructor','Sets up a new object with «new». Same name as the class, no return type.'],['Fields','Variables in the class (outside methods) that store each object’s data.'],['Methods','Named blocks of code that do a task when called.'],['Return type','The type of value a method gives back; «void» means nothing.'],['Parameters','Variables in the parentheses that receive the values passed in.']])]}),
+ S('Watch out', `Watch out for these. Putting void on a constructor turns it into a regular method by accident. Parameters and arguments are not the same thing. And a method with a non-void return type has to actually return a value.`,
+   {p:[note('Watch out', ['«public void Rectangle()» is **not** a constructor — remove «void».','Parameter (in the definition) ≠ argument (in the call).','A non-«void» method must «return» a value of that type.'], 'warn')]})
+]},
+
+/* Q3 */ {n:3, title:'Defining and calling a function', topic:'Functions',
+codes:{
+ d:{f:'MathTools.java', l:[
+`public static int square(int n) {`,
+`    return n * n;`,
+`}`]},
+ k:{f:'Main.java', l:[
+`int result = square(4);         // 16`,
+`System.out.println(square(3));  // prints 9`,
+`int a = MathTools.square(5);    // static, from another class`,
+`int area = rect1.getArea();     // non-static: call on an object`]}},
+scenes:[
+ S('Five parts', `Question three asks what a function definition needs, and how you call it. Every function header is built from the same five parts in the same order. Learn the order once and you can write any header.`,
+   {p:[steps(ST5, -1)]}),
+ S('Modifier and return type', `Start with the access modifier, usually public. Add static if you want to call it from main without making an object. Then the return type. square gives back a whole number, so it's int.`,
+   {c:'d', show:1, hl:R(1), p:[steps(ST5, 1)]}),
+ S('Name and parameters', `Next comes the name, written in camelCase. Then the parameter list in parentheses, with a type and a name for each one. square needs one number, so it's int n. If a function needs nothing, the parentheses are just empty.`,
+   {c:'d', show:1, hl:R(1), p:[steps(ST5, 3)]}),
+ S('The body', `Last, the body in curly braces. Because the return type is int, the body must return an int. Here it returns n times n.`,
+   {c:'d', show:3, hl:R(2,3), p:[steps(ST5, 4)]}),
+ S('Fill-in template', `Here's a template to fill in for any function. If you get stuck on the exam, write this skeleton first, then fill in each blank by asking: what does it give back, what does it need, and what does it do.`,
+   {p:[tmpl('Template', [`public static RETURNTYPE name(TYPE param) {`,`    // do the work`,`    return VALUE;`,`}`]), note('Ask three questions', ['What does it **give back**? → return type','What does it **need**? → parameters','What does it **do**? → body'])]}),
+ S('Calling it', `To call it, write the name and put arguments in the parentheses. They must match the parameters in number, order and type. square of four copies four into n, runs the body, and hands back sixteen, which we store in result.`,
+   {c:'k', show:1, hl:R(1), p:[vars([['n','4'],['result','16']], ['result'])]}),
+ S('Use the value directly', `You don't have to store the result. You can use it right where you need it, like inside println. This prints nine.`,
+   {c:'k', show:2, hl:R(2), p:[out('9')]}),
+ S('From other places', `From another class, put the class name in front for a static method, like MathTools dot square. For a non-static method, call it on an object, like rect1 dot getArea.`,
+   {c:'k', show:4, hl:R(3,4), p:[tbl(['Kind of method','How to call it'], [['static, same class','«square(4)»'],['static, other class','«MathTools.square(5)»'],['non-static','«rect1.getArea()»']])]}),
+ S('Watch out', `Common mistakes: don't write types in the call. Don't put a semicolon right after the header. And don't try to store the result of a void method, since it doesn't give anything back.`,
+   {p:[note('Watch out', ['No types in the call: «square(int 4)» ✗ → «square(4)» ✓','No semicolon after the header: «square(int n);» ✗','A «void» method can’t be stored: «int x = stars(3);» ✗','Use the returned value, or it’s thrown away.'], 'warn')]})
+]},
+
+/* Q4 */ {n:4, title:'absDiff: write it and test it', topic:'Functions · Testing',
+codes:{
+ d:{f:'Main.java', l:[
+`public static int absDiff(int x, int y) {`,
+`    int diff = x - y;`,
+`    if (diff < 0) {`,
+`        diff = -diff;   // flip negatives`,
+`    }`,
+`    return diff;`,
+`}`]},
+ u:{f:'Main.java', l:[
+`int result = absDiff(3, 10);`,
+`System.out.println(result);   // 7`]},
+ o:{f:'Main.java', l:[
+`public static int absDiff(int x, int y) {`,
+`    return Math.abs(x - y);`,
+`}`]}},
+scenes:[
+ S('Three parts', `Question four wants a function that returns the absolute value of the difference between two numbers. It has three parts: show how to use it, write it, and test it. Before writing any code, translate the words of the question into code pieces.`,
+   {p:[big('|x − y|', 'a. use it · b. write it · c. test it')]}),
+ S('Translate the words', `"Two parameters" means two ints in the parentheses. "Returns" means the return type is int, not void. "The difference" means x minus y. And "absolute value" means: if it came out negative, make it positive.`,
+   {p:[tbl(['The question says…','So the code needs…'], [['"two parameters"','«(int x, int y)»'],['"compute and return"','return type «int» + a «return»'],['"the difference"','«x - y»'],['"absolute value"','if negative, flip it: «-diff»']])]}),
+ S('Plan in plain words', `Now say the plan in plain words. Subtract. If it's negative, flip the sign. Return the answer. Three steps, and each one becomes a line or two of code.`,
+   {p:[steps(ST3, -1)]}),
+ S('Header', `Write the header first: public static int absDiff, with int x and int y.`,
+   {c:'d', show:1, hl:R(1), p:[steps(ST3, -1), note('Header', ['«int» because it returns a whole number','«(int x, int y)» for the two parameters'])]}),
+ S('Step 1: subtract', `Step one: subtract. Store x minus y in a variable called diff.`,
+   {c:'d', show:2, hl:R(2), p:[steps(ST3, 0)]}),
+ S('Step 2: flip', `Step two: if diff is less than zero, set diff to negative diff. A negative of a negative is positive, so minus seven becomes seven.`,
+   {c:'d', show:5, hl:R(3,5), p:[steps(ST3, 1)]}),
+ S('Step 3: return', `Step three: return diff, then close the brace. That's the whole function.`,
+   {c:'d', show:7, hl:R(6,7), p:[steps(ST3, 'all')]}),
+ S('Trace: subtract', `Let's trace it with three and ten. x is three, y is ten, so diff is three minus ten, which is negative seven.`,
+   {c:'d', show:7, hl:R(2), p:[vars([['x','3'],['y','10'],['diff','-7']], ['diff'])]}),
+ S('Trace: flip', `Negative seven is less than zero, so the if runs, and diff becomes seven.`,
+   {c:'d', show:7, hl:R(3,4), p:[vars([['x','3'],['y','10'],['diff','7']], ['diff'])]}),
+ S('Part a: use it', `That's part a. Call absDiff with three and ten, store it in result, and print it. The output is seven.`,
+   {c:'u', show:2, hl:R(1,2), p:[out('7'), note('Why', ['|3 − 10| = |−7| = 7'])]}),
+ S('Shortcut', `Java also has a built-in, Math dot abs, so the whole body can be one line. Either version is a correct answer. Writing the long version shows you understand the logic.`,
+   {c:'o', show:3, hl:R(2), p:[note('Both are correct', ['Long version shows the logic','«Math.abs(x - y)» is shorter'], 'ok')]}),
+ S('Part c: test cases', `For test cases, choose inputs that take every path through the code. Use one where x is bigger, one where y is bigger so the if runs, equal numbers, and some negatives and zero.`,
+   {p:[tbl(['Case','Call','Expected'], [['x larger','«absDiff(10, 3)»','7'],['y larger (if runs)','«absDiff(3, 10)»','7'],['equal','«absDiff(5, 5)»','0'],['one negative','«absDiff(-4, 6)»','10'],['both negative','«absDiff(-2, -9)»','7'],['with zero','«absDiff(0, -5)»','5']], 1)]}),
+ S('Watch out', `Watch out: return type int, not void. Don't print inside the function when the question says return. And test both orders, x bigger and y bigger.`,
+   {p:[note('Watch out', ['"Returns" → «int» return type and a «return» line, not «println».','«diff = -diff;» needs the assignment. «-diff;» alone does nothing.','Test both orders: «(10, 3)» **and** «(3, 10)».'], 'warn')]})
+]},
+
+/* Q5 */ {n:5, title:'Building the Rectangle class', topic:'Classes',
+codes:{
+ r:{f:'Rectangle.java', l:[
+`public class Rectangle {`,
+`    private int length;`,
+`    private int width;`,
+``,
+`    // a. no-argument constructor`,
+`    public Rectangle() {`,
+`        length = 1;`,
+`        width = 1;`,
+`    }`,
+``,
+`    // b. parameter constructor`,
+`    public Rectangle(int length, int width) {`,
+`        this();`,
+`        setLength(length);`,
+`        setWidth(width);`,
+`    }`,
+``,
+`    // c. getters`,
+`    public int getLength() { return length; }`,
+`    public int getWidth()  { return width; }`,
+``,
+`    // c. setters: ignore negative values`,
+`    public void setLength(int length) {`,
+`        if (length >= 0) {`,
+`            this.length = length;`,
+`        }`,
+`    }`,
+`    public void setWidth(int width) {`,
+`        if (width >= 0) {`,
+`            this.width = width;`,
+`        }`,
+`    }`,
+``,
+`    // d. area`,
+`    public int getArea() {`,
+`        return length * width;`,
+`    }`,
+``,
+`    // e. square check`,
+`    public boolean isSquare() {`,
+`        return length == width;`,
+`    }`,
+``,
+`    // f. toString`,
+`    @Override`,
+`    public String toString() {`,
+`        return "Rectangle: length = " + length + ", width = " + width`,
+`             + ", area = " + getArea();`,
+`    }`,
+`}`]}},
+scenes:[
+ S('One part at a time', `Question five looks big, but it's six small pieces, labeled a through f. We'll build them in that order. Don't try to write the whole class at once. Write one piece, check it, and move on.`,
+   {p:[steps(ST6, -1)]}),
+ S('Class and fields', `Start with the class line and the two private fields, length and width. The question says private, so the word private goes in front of each one.`,
+   {c:'r', show:3, hl:R(1,3), p:[note('Question → code', ['"class entitled Rectangle" → «public class Rectangle {»','"private variables length and width" → «private int length;» and «private int width;»'])]}),
+ S('a. No-argument constructor', `Part a: a constructor with no parameters that sets both sides to one. Same name as the class, no return type, empty parentheses.`,
+   {c:'r', show:9, hl:R(5,9), p:[steps(ST6, 0), vars([['length','1'],['width','1']])]}),
+ S('b. Parameter constructor', `Part b: a constructor that takes length and width. It first calls this with empty parentheses, which runs the no-argument constructor, so both sides start at one. Then it uses the setters. That way a negative number gets rejected, and the side safely stays one.`,
+   {c:'r', show:16, hl:R(11,16), p:[steps(ST6, 1), note('Why use the setters here?', ['The setters already reject negatives','So «new Rectangle(-4, 3)» keeps length = 1 instead of −4','A simpler answer, «this.length = length;», is also accepted'])]}),
+ S('c. Getters', `Part c: getters. Each one just returns its field. The return type matches the field's type, int.`,
+   {c:'r', show:20, hl:R(18,20), p:[steps(ST6, 2), tmpl('Getter pattern', [`public TYPE getName() { return name; }`])]}),
+ S('c. Setters', `Now the setters. They're void because they change a field and give nothing back. The if statement only saves the new value when it isn't negative. Inside the setter, this dot length means the field, and plain length means the parameter.`,
+   {c:'r', show:32, hl:R(22,32), p:[steps(ST6, 2), tbl(['You write','It means'], [['«this.length»','the object’s field'],['«length»','the parameter passed in']])]}),
+ S('Trace the setter', `Let's test it. If you call setLength with negative five, the condition is false, so nothing changes and length stays four. If you call setLength with seven, the condition is true, so length becomes seven.`,
+   {c:'r', show:32, hl:R(24,25), p:[tbl(['Call','length >= 0 ?','length after'], [['«setLength(-5)»','false','4 (unchanged)'],['«setLength(7)»','true','7']], 1)]}),
+ S('d. Area', `Part d: the area method returns length times width. It returns an int, so the return type is int.`,
+   {c:'r', show:37, hl:R(34,37), p:[steps(ST6, 3)]}),
+ S('e. Square check', `Part e: isSquare returns a boolean. A rectangle is a square when length equals width. You can return the comparison directly. It's already true or false, so you don't need an if-else.`,
+   {c:'r', show:42, hl:R(39,42), p:[steps(ST6, 4), note('Shortcut', ['«return length == width;» already gives «true» or «false»','No need for «if (...) return true; else return false;»'], 'ok')]}),
+ S('f. toString', `Part f: override toString. Put the at-Override tag on top. The method returns a String, so build one by joining text and values with plus signs. Println calls it automatically when you print the object.`,
+   {c:'r', show:50, hl:R(44,49), p:[steps(ST6, 'all'), out('>System.out.println(new Rectangle(4, 3));', 'Rectangle: length = 4, width = 3, area = 12')]}),
+ S('Watch out', `Watch out for these. Constructors have no return type. Setters are void and need the negative check. Use double equals to compare, not a single equals. And toString has to return the string, not print it.`,
+   {p:[note('Watch out', ['No «void» on a constructor.','Setters: «void», with «if (x >= 0)» before saving.','Compare with «==». A single «=» assigns.','«toString» must «return» a String, not «println» it.','Close every «{» — count your braces at the end.'], 'warn')]})
+]},
+
+/* Q6 */ {n:6, title:'Using Rectangle in main', topic:'Objects',
+codes:{
+ m:{f:'Main.java', l:[
+`public static void main(String[] args) {`,
+`    // a. no-argument constructor`,
+`    Rectangle rect1 = new Rectangle();`,
+``,
+`    // b. parameter constructor`,
+`    Rectangle rect2 = new Rectangle(5, 5);`,
+``,
+`    // c. setLength and setWidth on ONE object`,
+`    rect1.setLength(8);`,
+`    rect1.setWidth(3);`,
+``,
+`    // d. isSquare`,
+`    if (rect2.isSquare()) {`,
+`        System.out.println("rect2 is a square");`,
+`    } else {`,
+`        System.out.println("rect2 is not a square");`,
+`    }`,
+``,
+`    // e. print both (uses toString)`,
+`    System.out.println(rect1);`,
+`    System.out.println(rect2);`,
+`}`]}},
+scenes:[
+ S('Using the class', `Question six uses the Rectangle class you built in question five. You'll make two objects, change one, check if one is a square, and print both. We'll keep a table of what each object holds as we go.`,
+   {p:[steps(['a. Object with «new Rectangle()»','b. Object with «new Rectangle(5, 5)»','c. Call both setters on **one** object','d. Use «isSquare()»','e. Print both'], -1)]}),
+ S('The main header', `First, the main header. Write it exactly: public static void main, String square brackets args. Everything is lowercase except String.`,
+   {c:'m', show:1, hl:R(1), p:[note('Fixes from your notes', ['Lowercase «public»','Include «(String[] args)»'], 'warn')]}),
+ S('a. First object', `Part a: create rect1 with the no-argument constructor. The pattern is: class name, variable name, equals, new, class name, parentheses. rect1 starts out one by one.`,
+   {c:'m', show:3, hl:R(3), p:[OBJ([['«rect1»','1','1']], 0), tmpl('Pattern', [`ClassName varName = new ClassName(args);`])]}),
+ S('b. Second object', `Part b: create rect2 with the parameter constructor, passing five and five.`,
+   {c:'m', show:6, hl:R(6), p:[OBJ([['«rect1»','1','1'],['«rect2»','5','5']], 1)]}),
+ S('c. Setters', `Part c says to call setLength and setWidth on one object. So both calls go on rect1, using the dot to call a method on that object. Now rect1 is eight by three.`,
+   {c:'m', show:10, hl:R(9,10), p:[OBJ([['«rect1»','8','3'],['«rect2»','5','5']], 0)]}),
+ S('d. isSquare', `Part d: isSquare returns true or false, so it fits right inside an if. rect2 is five by five, so it's true and we print "rect2 is a square".`,
+   {c:'m', show:17, hl:R(13,17), p:[vars([['rect2.isSquare()','true']]), out('rect2 is a square')]}),
+ S('e. Print both', `Part e: print both objects. Println calls toString automatically, so you get the nice sentence and not a memory address. Here's the full output.`,
+   {c:'m', show:22, hl:R(20,21), p:[out('rect2 is a square','Rectangle: length = 8, width = 3, area = 24','Rectangle: length = 5, width = 5, area = 25')]}),
+ S('Watch out', `These fixes come from your notes. Variable names can't have spaces, so write rect1, not rect 1. Java is case-sensitive, so it's capital R Rectangle and lowercase if and else. And write out System dot out dot println on the exam.`,
+   {p:[note('Fixes to your notes', ['«rect 1» ✗ → «rect1» ✓ (no spaces in names)','«new rectangle()» ✗ → «new Rectangle()» ✓','«If / Else» ✗ → «if / else» ✓','Both setters on the **same** object','Write «System.out.println», not "SOP"'], 'warn')]})
+]},
+
+/* Q7 */ {n:7, title:'stars(): print a line with a loop', topic:'Subroutines + loops',
+codes:{
+ s:{f:'Main.java', l:[
+`public static void stars(int numberOfStars) {`,
+`    for (int i = 0; i < numberOfStars; i++) {`,
+`        System.out.print("*");   // print: stay on one line`,
+`    }`,
+`    System.out.println();        // end the line`,
+`}`]},
+ k:{f:'Main.java', l:[
+`stars(5);`,
+`stars(20);`]}},
+scenes:[
+ S('Translate first', `Question seven asks for a subroutine named stars that prints a line of stars, where the number of stars comes in as a parameter, and you have to use a loop. When you're stuck, translate each phrase of the question into a code piece.`,
+   {p:[tbl(['The question says…','So the code needs…'], [['"subroutine named stars"','«public static … stars(…)»'],['"outputs to standard output"','«System.out.print»'],['nothing is returned','return type «void»'],['"number of stars is given as a parameter"','«(int numberOfStars)»'],['"use a loop"','a «for» loop that runs that many times']])]}),
+ S('Repeat-n-times template', `This template is worth memorizing. A for loop that starts at zero and uses less-than runs exactly n times. Any time a question says "do something n times", reach for it.`,
+   {p:[tmpl('Repeat n times', [`for (int i = 0; i < n; i++) {`,`    // do this n times`,`}`]), note('Why it runs exactly n times', ['«i» takes the values 0, 1, … n−1','That’s n values'])]}),
+ S('Header', `Write the header. It's void, because it prints and doesn't give a value back. The parameter is the number of stars.`,
+   {c:'s', show:1, hl:R(1)}),
+ S('The loop', `Drop in the template, with numberOfStars as n. Inside, print one star. Use print, not println.`,
+   {c:'s', show:4, hl:R(2,4)}),
+ S('print vs println', `Here's why. Print keeps the cursor on the same line, so the stars line up side by side. Println jumps to a new line after each one, so you'd get a column of stars instead.`,
+   {c:'s', show:4, hl:R(3), p:[tbl(['Inside the loop','stars(3) prints'], [['«System.out.print("*")»','«***»  (one line)'],['«System.out.println("*")»','one star on each of 3 lines']], 0)]}),
+ S('End the line', `After the loop, one println with nothing inside ends the line. That way, whatever prints next starts on a fresh line.`,
+   {c:'s', show:6, hl:R(5,6)}),
+ S('Trace stars(5)', `Let's trace stars of five. i starts at zero. Zero is less than five, so it prints a star, and i goes up to one.`,
+   {c:'s', show:6, hl:R(2,3), p:[vars([['numberOfStars','5'],['i','0']], ['i']), out('*')]}),
+ S('Keep looping', `It repeats for i equals one, two, three, and four. That's five stars. When i hits five, five is not less than five, so the loop stops.`,
+   {c:'s', show:6, hl:R(2), p:[vars([['numberOfStars','5'],['i','5  (5 < 5 is false → stop)']], ['i']), out('*****')]}),
+ S('stars(20)', `Then println ends the line. Calling stars of twenty works the same way and prints twenty stars on one line.`,
+   {c:'k', show:2, hl:R(2), p:[out('*****','********************')]}),
+ S('Watch out', `Watch out: use less-than, not less-than-or-equal, or you'll get one extra star. Use print inside the loop. And use the parameter in the loop, not a fixed number like twenty.`,
+   {p:[note('Watch out', ['«i <= numberOfStars» prints one star too many.','«println» inside the loop puts each star on its own line.','Loop to «numberOfStars», not a hard-coded «20».','«stars(0)» just prints an empty line, which is fine.'], 'warn')]})
+]},
+
+/* Q8 */ {n:8, title:'Reading stripZeros()', topic:'Arrays · reading code',
+codes:{
+ z:{f:'Main.java', l:[
+`static int[] stripZeros(int[] list) {`,
+`    int count = 0;`,
+`    for (int i = 0; i < list.length; i++) {`,
+`        if (list[i] != 0) {`,
+`            count++;`,
+`        }`,
+`    }`,
+`    int[] newList;`,
+`    newList = new int[count];`,
+`    int j = 0;`,
+`    for (int i = 0; i < list.length; i++) {`,
+`        if (list[i] != 0) {`,
+`            newList[j] = list[i];`,
+`            j++;`,
+`        }`,
+`    }`,
+`    return newList;`,
+`}`]}},
+scenes:[
+ S('Reading code', `Question eight is different. You don't write code here. You read it and explain it: what is it for, and how does it work. The trick is to read in chunks and run a small example by hand.`,
+   {p:[big('Purpose + how it works', 'Read in chunks · trace a real example')]}),
+ S('Read the header', `Start with the header. It takes an int array called list, and its return type is int square brackets, so it gives back a whole new array. The name stripZeros is a big hint.`,
+   {c:'z', show:18, hl:R(1), p:[note('The header tells you', ['Input: «int[] list» — an array','Output: «int[]» — a **new** array','Name: «stripZeros» → it removes zeros'])]}),
+ S('Chunk 1: count', `Chunk one, the first loop, counts how many values are not zero. With our example, three, zero, five, zero, zero, eight, the count is three.`,
+   {c:'z', show:18, hl:R(2,7), p:[arr([{label:'list', cells:LIST, marks:{0:'hit',1:'miss',2:'hit',3:'miss',4:'miss',5:'hit'}}], 'Non-zero values found: 3'), vars([['count','3']], ['count'])]}),
+ S('Chunk 2: make the array', `Why count first? Java arrays have a fixed size. You have to know the size before you create the array. So new int of count makes an array with exactly three empty slots.`,
+   {c:'z', show:18, hl:R(8,9), p:[arr([{label:'newList  (length 3)', cells:['','','']}]), note('Key idea', ['Arrays can’t grow, so count first, then create'])]}),
+ S('Copy: i = 0', `Chunk three copies the values. i walks through every slot of the old list. j points to the next open slot in the new list. At i equals zero we find three. It isn't zero, so we copy it into newList at j, which is zero, and j moves to one.`,
+   {c:'z', show:18, hl:R(11,14), p:[arr([{label:'list', cells:LIST, marks:{0:'hit'}, ptr:['i',0]},{label:'newList', cells:['3','',''], marks:{0:'hit'}, ptr:['j',1]}]), vars([['i','0'],['j','1']], ['j'])]}),
+ S('Copy: i = 1', `At i equals one we find a zero. The if is false, so nothing gets copied and j stays put. This is the important part. i always moves, but j only moves when something is copied.`,
+   {c:'z', show:18, hl:R(12), p:[arr([{label:'list', cells:LIST, marks:{0:'dim',1:'miss'}, ptr:['i',1]},{label:'newList', cells:['3','',''], ptr:['j',1]}]), vars([['i','1'],['j','1']])]}),
+ S('Copy: i = 2', `At i equals two we find five. It goes into newList at index one, and j moves to two.`,
+   {c:'z', show:18, hl:R(13,14), p:[arr([{label:'list', cells:LIST, marks:{0:'dim',1:'dim',2:'hit'}, ptr:['i',2]},{label:'newList', cells:['3','5',''], marks:{1:'hit'}, ptr:['j',2]}]), vars([['i','2'],['j','2']], ['j'])]}),
+ S('Copy: i = 3 to 5', `Indexes three and four are zeros, so they're skipped. At i equals five we find eight. It goes into index two, and j becomes three. The new list is three, five, eight, with no gaps.`,
+   {c:'z', show:18, hl:R(11,16), p:[arr([{label:'list', cells:LIST, marks:{0:'dim',1:'dim',2:'dim',3:'miss',4:'miss',5:'hit'}, ptr:['i',5]},{label:'newList', cells:['3','5','8'], marks:{2:'hit'}}], '«j» = 3 — one past the end, so every slot is full'), vars([['i','5'],['j','3']], ['j'])]}),
+ S('Return', `Finally it returns the new array. The original list isn't changed. If every value was zero, count would be zero and you'd get back an empty array.`,
+   {c:'z', show:18, hl:R(17), p:[arr([{label:'returned', cells:['3','5','8'], marks:{0:'hit',1:'hit',2:'hit'}}])]}),
+ S('Exam answer', `Here's how to write it on the exam. Purpose: it returns a new array with all the non-zero values, in the same order, and with the zeros removed. How: it counts the non-zero values, makes an array that size, then copies each non-zero value in, using j to track the next open slot.`,
+   {p:[note('Purpose', ['Returns a **new** array with every non-zero value from «list», in order, zeros removed. «list» is unchanged.'], 'ok'), note('How it works', ['1. First loop counts the non-zero values.','2. «new int[count]» makes an array exactly that size.','3. Second loop copies each non-zero value to «newList[j]»; «j++» only after a copy.','4. Returns «newList».'], 'ok')]}),
+ S('Watch out', `Watch out: don't say it changes the original array, because it doesn't. Know why there are two loops. And know the difference between i and j.`,
+   {p:[note('Watch out', ['It does **not** change «list» — it builds a new array.','Two loops because the size must be known first.','«i» = position in old array · «j» = next open slot in new array.'], 'warn')]})
+]},
+
+/* Q9 */ {n:9, title:'countEvens(): the counting pattern', topic:'Arrays',
+codes:{
+ e:{f:'Main.java', l:[
+`public static int countEvens(int[] nums) {`,
+`    int count = 0;`,
+`    for (int i = 0; i < nums.length; i++) {`,
+`        if (nums[i] % 2 == 0) {   // remainder 0 → even`,
+`            count++;`,
+`        }`,
+`    }`,
+`    return count;`,
+`}`]},
+ u:{f:'Main.java', l:[
+`int[] data = {4, 7, 10, -2, 3, 0};`,
+`System.out.println(countEvens(data));`]}},
+scenes:[
+ S('Translate first', `Question nine asks for a method called countEvens that takes an array of integers and returns how many even numbers are in it. Start by translating the words.`,
+   {p:[tbl(['The question says…','So the code needs…'], [['"method called countEvens"','«public static … countEvens(…)»'],['"accepts an array of integers"','«(int[] nums)»'],['"returns the number of"','return type «int» + a «count» variable'],['"even numbers"','«nums[i] % 2 == 0»']])]}),
+ S('Counting pattern', `"Count how many" questions all use the same pattern. Start a counter at zero, loop over the array, add one whenever the condition is true, and return the counter. Only the condition changes from one question to the next.`,
+   {p:[tmpl('Counting pattern', [`int count = 0;`,`for (int i = 0; i < arr.length; i++) {`,`    if (CONDITION) {`,`        count++;`,`    }`,`}`,`return count;`])]}),
+ S('How % works', `The percent sign gives the remainder after dividing. Any even number divided by two leaves a remainder of zero. So nums at i, percent two, double-equals zero means even.`,
+   {p:[tbl(['Expression','Result','Even?'], [['«4 % 2»','0','yes'],['«7 % 2»','1','no'],['«-2 % 2»','0','yes'],['«-3 % 2»','−1 (!)','no'],['«0 % 2»','0','yes']], 3), note('Why test == 0', ['«-3 % 2» is «-1» in Java, so «% 2 == 1» misses negative odd numbers.','«% 2 == 0» works for every even number.'])]}),
+ S('Header and counter', `Write the header with an int return type and an int array parameter. Then start the counter at zero.`,
+   {c:'e', show:2, hl:R(1,2)}),
+ S('Loop and condition', `Loop from zero up to nums dot length. Notice length has no parentheses for arrays. Inside, if the value is even, add one to count.`,
+   {c:'e', show:7, hl:R(3,7)}),
+ S('Return', `After the loop, return the count. Put it after the loop, not inside it, or the method would stop after checking the first number.`,
+   {c:'e', show:9, hl:R(8,9)}),
+ S('Trace it', `Let's trace it on four, seven, ten, negative two, three, zero. Four is even. Seven is not. Ten is even. Negative two is even. Three is not. Zero is even. That's four evens.`,
+   {c:'e', show:9, hl:R(4,5), p:[arr([{label:'nums', cells:['4','7','10','-2','3','0'], marks:{0:'hit',1:'miss',2:'hit',3:'hit',4:'miss',5:'hit'}}], 'Green = even → «count++»'), vars([['count','4']], ['count'])]}),
+ S('Call it', `Calling countEvens on data prints four.`,
+   {c:'u', show:2, hl:R(2), p:[out('4')]}),
+ S('Watch out', `Watch out: arrays use length with no parentheses. Strings use length with parentheses. Return after the loop, not inside it. And compare with double equals.`,
+   {p:[note('Watch out', ['Arrays: «nums.length» (no parentheses). Strings: «s.length()».','«return count;» goes **after** the loop.','«% 2 == 0», not «% 2 = 0».','Check the value «nums[i]», not the index «i».'], 'warn')]})
+]},
+
+/* Q10 */ {n:10, title:'Reading a file with Scanner', topic:'File input',
+codes:{
+ f:{f:'Main.java', l:[
+`import java.util.Scanner;`,
+`import java.io.File;`,
+`import java.io.FileNotFoundException;`,
+``,
+`public static void main(String[] args) throws FileNotFoundException {`,
+`    // a. ask for the file name`,
+`    Scanner keyboard = new Scanner(System.in);`,
+`    System.out.print("Enter a file name: ");`,
+`    String fileName = keyboard.nextLine();`,
+``,
+`    // b. open the file with a Scanner`,
+`    Scanner fileIn = new Scanner(new File(fileName));`,
+``,
+`    // c. the first line holds the line count`,
+`    int numLines = Integer.parseInt(fileIn.nextLine().trim());`,
+``,
+`    // d. read and print each line`,
+`    for (int i = 0; i < numLines; i++) {`,
+`        String line = fileIn.nextLine();`,
+`        System.out.println(line);`,
+`    }`,
+``,
+`    fileIn.close();`,
+`    keyboard.close();`,
+`}`]}},
+scenes:[
+ S('Four parts', `Question ten has four parts: ask for a file name, open the file with a Scanner, read the first line as the number of lines, then read and print each line. Our example file, notes dot t x t, starts with a three, followed by three lines.`,
+   {p:[steps(['a. Ask the user for a file name','b. Open the file with a Scanner','c. First line = how many lines','d. Read and print each line'], -1), file({name:'notes.txt', lines:NOTES})]}),
+ S('Imports', `First, the imports: Scanner from java dot util, and File and FileNotFoundException from java dot io.`,
+   {c:'f', show:3, hl:R(1,3), p:[note('Why each import', ['«Scanner» reads input','«File» points at a file on disk','«FileNotFoundException» is the error if the file isn’t there'])]}),
+ S('Header', `The main header needs throws FileNotFoundException. Opening a file might fail, and Java makes you deal with that possibility, or it won't compile.`,
+   {c:'f', show:5, hl:R(5)}),
+ S('a. Ask for the name', `Part a: make a keyboard Scanner on System dot in, print a prompt, and read the name with nextLine.`,
+   {c:'f', show:9, hl:R(6,9), p:[out('Enter a file name: >notes.txt'), vars([['fileName','"notes.txt"']], ['fileName'])]}),
+ S('b. Open the file', `Part b: make a second Scanner, this time for the file. You must wrap the name in new File. If you write new Scanner of fileName, it reads the letters of the name itself, not the file.`,
+   {c:'f', show:12, hl:R(11,12), p:[file({name:'notes.txt', lines:NOTES, cur:0}), note('Two Scanners', ['«keyboard» reads what the user types','«fileIn» reads the file','«new Scanner(fileName)» ✗ scans the text "notes.txt"'], 'warn')]}),
+ S('c. Read the count', `Part c: read the first line and turn it into a number with Integer dot parseInt. Now numLines is three, and the file's cursor has moved to line two.`,
+   {c:'f', show:15, hl:R(14,15), p:[file({name:'notes.txt', lines:NOTES, read:1, cur:1}), vars([['numLines','3']], ['numLines'])]}),
+ S('The nextInt trap', `Why not just use nextInt? nextInt reads the three but leaves the end of that line behind. Your next nextLine grabs that leftover and returns an empty string. If you do use nextInt, call nextLine once right after it to throw away the rest of the line.`,
+   {c:'f', show:15, hl:R(15), p:[note('The nextInt trap', ['«fileIn.nextInt()» reads «3» but leaves the line ending','The next «nextLine()» returns «""»','Fix: «parseInt(nextLine())», or call «nextLine();» once after «nextInt()»'], 'warn')]}),
+ S('d. Loop: line 1', `Part d: loop numLines times. Each time, nextLine reads one line and println prints it. The first time through, we read "Buy milk".`,
+   {c:'f', show:21, hl:R(18,20), p:[file({name:'notes.txt', lines:NOTES, read:2, cur:2}), out('Buy milk')]}),
+ S('d. Loop: done', `The loop repeats two more times and prints "Call Sam" and "Study Java". After three times, i is three, and the loop stops.`,
+   {c:'f', show:21, hl:R(18,21), p:[file({name:'notes.txt', lines:NOTES, read:4}), out('Buy milk','Call Sam','Study Java')]}),
+ S('Close both', `Finally, close both Scanners. This frees up the file.`,
+   {c:'f', show:25, hl:R(23,24), p:[file({name:'notes.txt', lines:NOTES, read:4, state:'closed'})]}),
+ S('Watch out', `Watch out for these: wrap the name in new File, add throws FileNotFoundException, beware nextInt followed by nextLine, and close your Scanners.`,
+   {p:[note('Watch out', ['«new Scanner(new File(fileName))» — don’t forget «new File».','«throws FileNotFoundException» on «main».','«nextInt()» then «nextLine()» gives an empty line.','Close both Scanners at the end.','If the count includes the first line, loop to «numLines - 1».'], 'warn')]})
+]},
+
+/* Q11 */ {n:11, title:'Writing a file with PrintWriter', topic:'File output',
+codes:{
+ w:{f:'Main.java', l:[
+`import java.io.PrintWriter;`,
+`import java.io.FileNotFoundException;`,
+``,
+`public static void main(String[] args) throws FileNotFoundException {`,
+`    PrintWriter outFile = new PrintWriter("todaysWeather.txt");`,
+`    outFile.println("High: 75  Low:55");`,
+`    outFile.close();   // saves the text to the file`,
+`}`]}},
+scenes:[
+ S('Open, write, close', `Question eleven writes to a file. Every file-writing answer has the same three steps: open it, write to it, close it. Remember those three words and the code follows.`,
+   {p:[steps(['Open: «new PrintWriter("todaysWeather.txt")»','Write: «outFile.println(...)»','Close: «outFile.close()»'], -1)]}),
+ S('Imports and header', `Import PrintWriter and FileNotFoundException. Like reading, the main header needs throws FileNotFoundException.`,
+   {c:'w', show:4, hl:R(1,4)}),
+ S('1. Open', `Step one: open. Create a PrintWriter with the file name in quotes. If the file doesn't exist, Java creates it. If it does exist, Java empties it.`,
+   {c:'w', show:5, hl:R(5), p:[steps(['Open','Write','Close'], 0), file({name:'todaysWeather.txt', lines:[], state:'open'})]}),
+ S('2. Write', `Step two: write. It works just like System dot out dot println, but you use your PrintWriter variable instead of System dot out. Here's a surprise, though: the text is held in memory and isn't saved to the file yet.`,
+   {c:'w', show:6, hl:R(6), p:[steps(['Open','Write','Close'], 1), file({name:'todaysWeather.txt', lines:['High: 75  Low:55'], state:'pend'})]}),
+ S('3. Close', `Step three: close. close saves everything to the file. If you forget it, the file can end up empty. Now the file is saved.`,
+   {c:'w', show:8, hl:R(7), p:[steps(['Open','Write','Close'], 'all'), file({name:'todaysWeather.txt', lines:['High: 75  Low:55'], state:'saved'})]}),
+ S('Fixes from your notes', `These fixes come from your notes. PrintWriter has a capital W. You named the variable outfile and later used fileout, but Java sees those as two different variables, so pick one name. And keep close at the end. You had that right.`,
+   {c:'w', show:8, hl:R(5,7), p:[note('Fixes to your notes', ['«Printwriter» ✗ → «PrintWriter» ✓','«outfile» … «fileout» ✗ → one name everywhere ✓','Add «throws FileNotFoundException»','«close()» at the end ✓ — keep it'], 'warn')]}),
+ S('Reading vs writing', `Here are reading and writing side by side. Reading uses a Scanner around new File. Writing uses a PrintWriter with just the name. Both need the throws clause, and both need close.`,
+   {p:[tbl(['','Reading (Q10)','Writing (Q11)'], [['Create','«new Scanner(new File(name))»','«new PrintWriter(name)»'],['Use','«nextLine()»','«println(...)»'],['Import','«java.util.Scanner», «java.io.File»','«java.io.PrintWriter»'],['Both','«throws FileNotFoundException»','«throws FileNotFoundException»'],['End','«close()»','«close()» (saves!)']])]}),
+ S('Watch out', `Watch out: capital W, one consistent variable name, the throws clause, and always close. And print to your PrintWriter, not to System dot out.`,
+   {p:[note('Watch out', ['«PrintWriter» — capital W.','Same variable name everywhere.','«outFile.println(...)», not «System.out.println(...)».','Forget «close()» and the file may be empty.'], 'warn')]})
+]}
+];
+
+/* ---------- state ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+let vi = 0, si = 0, playing = false, ended = false;
+let speed = store.get('jrw:speed', 1);
+let narrate = store.get('jrw:narrate', true);
+let watched = new Set(store.get('jrw:watched', []));
+let tts = null, timer = null, tok = 0, typeId = null;
+
+const cur = () => V[vi].scenes[si];
+const words = s => s.split(/\s+/).length;
+const sceneMs = s => (1600 + words(s.say) * 360) / speed;
+const clampRate = r => Math.min(1.5, Math.max(0.7, r));
+function codeFor(k){ // walk back for the code key in use
+  const sc = V[vi].scenes;
+  if (!('c' in sc[k])) return null;
+  return sc[k].c;
+}
+function showFor(k){ const s = V[vi].scenes[k]; const key = codeFor(k); return key ? (s.show ?? V[vi].codes[key].l.length) : 0; }
+
+/* ---------- rail / segments / transcript ---------- */
+function buildRail(){
+  $('rail').innerHTML = V.map((v,i) => {
+    const mins = Math.max(1, Math.round(v.scenes.reduce((n,s) => n + 1.6 + words(s.say)*0.36, 0) / 60));
+    return `<button class="rb" data-i="${i}" aria-current="${i===vi}"><span class="no">${v.n}</span><span class="tt">${esc(v.title)}</span><span class="mt">${esc(v.topic)} · ~${mins} min${watched.has(v.n)?' · <span class="w">✓ watched</span>':''}</span></button>`;
+  }).join('');
+}
+$('rail').addEventListener('click', e => { const b = e.target.closest('.rb'); if (b) loadVideo(+b.dataset.i, false); });
+
+function buildSegs(){
+  $('segs').innerHTML = V[vi].scenes.map((s,k) => `<button class="seg" data-k="${k}" aria-label="Scene ${k+1}: ${esc(s.t)}"></button>`).join('');
+  $('trList').innerHTML = V[vi].scenes.map(s => `<li><b>${esc(s.t)}</b>${esc(s.say)}</li>`).join('');
+}
+$('segs').addEventListener('click', e => { const b = e.target.closest('.seg'); if (b) go(+b.dataset.k, false); });
+
+function paintSegs(){
+  [...$('segs').children].forEach((b,k) => { b.className = 'seg' + (k<si||ended ? ' done' : '') + (k===si&&!ended ? ' on' : ''); b.setAttribute('aria-current', k===si ? 'step' : 'false'); });
+  [...$('trList').children].forEach((li,k) => li.classList.toggle('on', k===si));
+}
+
+/* ---------- rendering ---------- */
+function cancelType(){ if (typeId){ clearInterval(typeId); typeId = null; } }
+
+function render(animate){
+  cancelType();
+  const v = V[vi], s = cur();
+  $('endCard').hidden = !ended;
+  $('scrLabel').textContent = `Q${v.n} · ${v.title}`;
+  $('scrStep').textContent = `Scene ${si+1} / ${v.scenes.length} · ${s.t}`;
+  $('capText').textContent = s.say;
+  paintSegs();
+
+  const key = codeFor(si);
+  const side = [].concat(s.p || []).join('');
+  const body = $('scrBody');
+  if (!key){
+    body.innerHTML = `<div class="sc-grid solo"><div class="sc-side">${side}</div></div>`;
+    return;
+  }
+  const code = v.codes[key], show = showFor(si);
+  let start = show;
+  if (animate && !reduceMotion){
+    start = (si > 0 && codeFor(si-1) === key) ? Math.min(showFor(si-1), show) : 0;
+  }
+  const hl = s.hl;
+  const inHl = n => hl && n >= hl[0] && n <= hl[1];
+  const lines = code.l.slice(0, show).map((t,i) => {
+    const n = i + 1, cls = ['ln'];
+    if (hl) cls.push(inHl(n) ? 'hl' : 'fade');
+    if (i >= start) cls.push('pending');
+    return `<div class="${cls.join(' ')}"><span class="no">${n}</span><span class="tx">${i < start ? (hi(t) || ' ') : ''}</span></div>`;
+  }).join('');
+  body.innerHTML = `<div class="sc-grid${side ? '' : ' solo'}"><div class="sc-code"><div class="tab">${esc(code.f)}</div><div class="code" id="codePane">${lines}</div></div>${side ? `<div class="sc-side">${side}</div>` : ''}</div>`;
+
+  const pane = $('codePane');
+  const toHl = () => { if (!hl) return; const el = pane.children[hl[0]-1]; if (el) pane.scrollTop = Math.max(0, el.offsetTop - 40); };
+  const jobs = [];
+  for (let i = start; i < show; i++) jobs.push({ row: pane.children[i], text: code.l[i] });
+  if (!jobs.length){ toHl(); return; }
+  typeLines(jobs, pane, toHl);
+}
+
+function typeLines(jobs, pane, after){
+  const total = jobs.reduce((n,j) => n + j.text.length, 0) || 1;
+  const perChar = Math.max(3, Math.min(18, 2600 / total)) / speed;   // ms per character
+  const perTick = Math.max(1, Math.round(16 / perChar));
+  const caret = document.createElement('span'); caret.className = 'caret';
+  let ji = 0, ci = 0;
+  const finishLine = j => { j.row.classList.remove('pending'); j.row.querySelector('.tx').innerHTML = hi(j.text) || ' '; };
+  const step = () => {
+    const j = jobs[ji];
+    if (!j){ cancelType(); caret.remove(); after(); return; }
+    j.row.classList.remove('pending');
+    const tx = j.row.querySelector('.tx');
+    ci += perTick;
+    if (ci >= j.text.length){ finishLine(j); ji++; ci = 0; }
+    else { tx.textContent = j.text.slice(0, ci); tx.appendChild(caret); }
+    const r = j.row;
+    if (r.offsetTop + r.offsetHeight > pane.scrollTop + pane.clientHeight - 8) pane.scrollTop = r.offsetTop - pane.clientHeight + r.offsetHeight + 24;
+  };
+  typeId = setInterval(step, 16);
+}
+
+/* ---------- playback ---------- */
+function setPlaying(p){
+  playing = p;
+  $('playIcon').textContent = p ? '❚❚' : (ended ? '↺' : '▶');
+  $('playLabel').textContent = p ? 'Pause' : (ended ? 'Replay' : 'Play');
+}
+function stopAll(){
+  tok++;
+  clearTimeout(timer); timer = null;
+  if (tts){ try { tts.stop(); } catch {} }
+  $('caption').classList.remove('speaking');
+}
+function run(){
+  const my = ++tok;
+  clearTimeout(timer);
+  const s = cur();
+  const next = () => { if (my !== tok || !playing) return; timer = setTimeout(() => { if (my === tok && playing) advance(); }, 650 / speed); };
+  const viaTimer = () => { if (my !== tok) return; timer = setTimeout(() => { if (my === tok && playing) advance(); }, sceneMs(s)); };
+  if (narrate && tts){
+    tts.speak(s.say, { rate: clampRate(speed) }).then(next).catch(e => {
+      if (my !== tok) return;
+      const code = e && e.code;
+      if (code === 'not_granted'){ tts = null; paintVoice(); viaTimer(); }
+      else if (code === 'busy' || code === 'rate_limited' || code === 'unavailable') viaTimer();
+      else { setPlaying(false); }   // viewer stopped it from the host controls
+    });
+  } else viaTimer();
+}
+function advance(){
+  if (si < V[vi].scenes.length - 1){ si++; render(true); run(); }
+  else finish();
+}
+function finish(){
+  stopAll();
+  ended = true;
+  watched.add(V[vi].n); store.set('jrw:watched', [...watched]);
+  buildRail();
+  const nv = V[vi+1];
+  $('nextVid').hidden = !nv;
+  $('ecText').textContent = nv ? `Up next: Q${nv.n} · ${nv.title}. Or try writing this one yourself on the study page without looking.` : 'That was the last one. Now try each answer yourself on the study page without looking.';
+  setPlaying(false);
+  render(false);
+}
+function go(k, animate){
+  stopAll();
+  if (k >= V[vi].scenes.length){ finish(); return; }
+  si = Math.max(0, k); ended = false;
+  render(animate);
+  setPlaying(playing);
+  if (playing) run();
+}
+function togglePlay(){
+  if (ended){ ended = false; si = 0; setPlaying(true); render(true); run(); return; }
+  if (playing){ setPlaying(false); stopAll(); }
+  else { setPlaying(true); run(); }
+}
+function loadVideo(i, autoplay){
+  stopAll();
+  vi = Math.max(0, Math.min(V.length-1, i)); si = 0; ended = false;
+  try { history.replaceState(null, '', '#q' + V[vi].n); } catch {}
+  buildRail(); buildSegs();
+  setPlaying(!!autoplay);
+  render(!!autoplay);
+  if (autoplay) run();
+}
+function paintVoice(){
+  const b = $('voice');
+  b.hidden = !tts;
+  b.setAttribute('aria-pressed', String(narrate));
+  $('voiceLabel').textContent = narrate ? 'Voice on' : 'Voice off';
+  $('waves').style.opacity = narrate ? 1 : 0.15;
+}
+
+/* ---------- controls ---------- */
+$('play').addEventListener('click', togglePlay);
+$('next').addEventListener('click', () => go(si + 1, true));
+$('prev').addEventListener('click', () => go(si - 1, false));
+$('replay').addEventListener('click', () => { ended = false; si = 0; setPlaying(true); render(true); run(); });
+$('nextVid').addEventListener('click', () => loadVideo(vi + 1, true));
+$('voice').addEventListener('click', () => {
+  narrate = !narrate; store.set('jrw:narrate', narrate); paintVoice();
+  if (playing){ stopAll(); run(); }
+});
+$('spd').value = String(speed);
+$('spd').addEventListener('change', e => {
+  speed = +e.target.value; store.set('jrw:speed', speed);
+  if (tts && narrate && playing){ try { tts.setRate(clampRate(speed)); } catch {} }
+});
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag)) return;
+  if ((e.key === ' ' || e.key === 'k') && !['button','summary','a'].includes(tag)){ e.preventDefault(); togglePlay(); }
+  else if (e.key === 'k'){ e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); go(si + 1, true); }
+  else if (e.key === 'ArrowLeft'){ e.preventDefault(); go(si - 1, false); }
+});
+const fromHash = () => { const m = /^#q(\d+)$/.exec(location.hash); return m ? V.findIndex(v => v.n === +m[1]) : -1; };
+window.addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0 && i !== vi) loadVideo(i, false); });
+
+/* ---------- start ---------- */
+loadVideo(Math.max(0, fromHash()), false);
+paintVoice();
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const t = await window.claude.use('tts');
+    if (!t) return;
+    tts = t;
+    try { t.onState(({state}) => $('caption').classList.toggle('speaking', state === 'speaking')); } catch {}
+    paintVoice();
+  } catch {}
+})();
+</script>
