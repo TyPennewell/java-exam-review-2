@@ -1,6 +1,6 @@
 # Java Exam Review 2
 
-I made these study pages to review for my Java programming exam. They walk through 11 exam-style questions with full answers, example code, and practice.
+Claude (an AI assistant) built these study pages for me to review for my Java programming exam. They walk through 11 exam-style questions with full answers, example code, and practice.
 
 ## Open the pages
 
